@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OPC Training | Day 1 Module 1 | Nick Bennett CPO</title>
+<style>
+  :root {
+    --blue: #185FA5; --blue-light: #E6F1FB; --blue-mid: #378ADD;
+    --green: #3B6D11; --green-light: #EAF3DE; --green-mid: #639922;
+    --red: #A32D2D; --red-light: #FCEBEB; --red-mid: #E24B4A;
+    --amber: #854F0B; --amber-light: #FAEEDA; --amber-mid: #EF9F27;
+    --gray: #5F5E5A; --gray-light: #F1EFE8; --gray-mid: #888780;
+    --text: #1a1a18; --text-2: #5F5E5A; --text-3: #888780;
+    --border: rgba(0,0,0,0.12); --border-2: rgba(0,0,0,0.2);
+    --bg: #ffffff; --bg-2: #F8F7F4; --bg-3: #F1EFE8;
+    --radius: 10px; --radius-sm: 6px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.05);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Georgia', serif; background: var(--bg-2); color: var(--text); line-height: 1.6; }
+  
+  /* Layout */
+  .shell { display: flex; min-height: 100vh; }
+  .sidebar { width: 260px; background: #0D1B2A; color: #ccc; flex-shrink: 0; padding: 0; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+  .main { flex: 1; padding: 2rem 2.5rem; max-width: 820px; }
+  
+  /* Sidebar */
+  .sidebar-header { padding: 1.5rem 1.25rem 1rem; border-bottom: 1px solid rgba(255,255,255,0.08); }
+  .sidebar-logo { font-family: 'Arial', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: #378ADD; margin-bottom: 6px; }
+  .sidebar-trainee { font-size: 15px; color: #fff; font-weight: 400; }
+  .sidebar-role { font-size: 12px; color: #888; margin-top: 2px; }
+  .sidebar-section { padding: 1rem 1.25rem 0.5rem; font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #555; font-family: Arial, sans-serif; }
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 8px 1.25rem; font-size: 13px; cursor: pointer; transition: background 0.15s; color: #aaa; font-family: Arial, sans-serif; border-left: 3px solid transparent; }
+  .nav-item:hover { background: rgba(255,255,255,0.05); color: #ddd; }
+  .nav-item.active { background: rgba(55,138,221,0.15); color: #378ADD; border-left-color: #378ADD; }
+  .nav-item.done { color: #639922; }
+  .nav-item.done .nav-icon { background: var(--green-light); color: var(--green); }
+  .nav-icon { width: 22px; height: 22px; border-radius: 50%; background: rgba(255,255,255,0.08); display: flex; align-items: center; justify-content: center; font-size: 10px; flex-shrink: 0; font-family: Arial, sans-serif; }
+  .nav-item.active .nav-icon { background: rgba(55,138,221,0.25); color: #378ADD; }
+  .day-divider { margin: 0.5rem 1.25rem; height: 1px; background: rgba(255,255,255,0.06); }
+  
+  /* Progress */
+  .progress-wrap { background: rgba(255,255,255,0.06); height: 3px; margin: 1rem 1.25rem; border-radius: 2px; }
+  .progress-fill { height: 3px; background: #378ADD; border-radius: 2px; transition: width 0.5s ease; }
+  .progress-label { padding: 0 1.25rem; font-size: 11px; color: #555; font-family: Arial, sans-serif; }
+  
+  /* Header */
+  .page-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-family: Arial, sans-serif; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--blue); background: var(--blue-light); padding: 4px 10px; border-radius: 20px; margin-bottom: 12px; }
+  h1 { font-size: 26px; font-weight: 400; color: var(--text); margin-bottom: 6px; line-height: 1.3; }
+  .page-meta { font-size: 13px; color: var(--text-2); font-family: Arial, sans-serif; margin-bottom: 1.5rem; }
+  .page-meta strong { color: var(--text); }
+  
+  /* Cards */
+  .card { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem 1.5rem; margin-bottom: 1.25rem; }
+  .card-blue { border-left: 4px solid var(--blue-mid); background: var(--blue-light); }
+  .card-amber { border-left: 4px solid var(--amber-mid); background: var(--amber-light); }
+  .card-red { border-left: 4px solid var(--red-mid); background: var(--red-light); }
+  .card-green { border-left: 4px solid var(--green-mid); background: var(--green-light); }
+  
+  .card-title { font-size: 11px; font-family: Arial, sans-serif; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-2); margin-bottom: 10px; }
+  
+  /* Patient chart */
+  .patient-header { display: flex; align-items: center; gap: 14px; margin-bottom: 1rem; }
+  .patient-avatar { width: 48px; height: 48px; border-radius: 50%; background: #0D1B2A; display: flex; align-items: center; justify-content: center; font-size: 16px; color: #fff; font-family: Arial, sans-serif; font-weight: 700; flex-shrink: 0; }
+  .patient-name { font-size: 20px; color: var(--text); }
+  .patient-sub { font-size: 12px; color: var(--text-2); font-family: Arial, sans-serif; margin-top: 2px; }
+  .field-grid { display: grid; grid-template-columns: 140px 1fr; gap: 6px 12px; font-size: 13px; }
+  .field-key { color: var(--text-3); font-family: Arial, sans-serif; padding: 3px 0; }
+  .field-val { color: var(--text); padding: 3px 0; border-bottom: 1px solid var(--border); }
+  
+  /* Physician note */
+  .note-block { background: var(--bg-2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 1.25rem; font-size: 13px; line-height: 1.9; font-family: 'Courier New', monospace; color: var(--text); margin-bottom: 1rem; white-space: pre-wrap; }
+  .note-missing { background: var(--amber-light); border-bottom: 2px solid var(--amber-mid); cursor: help; position: relative; }
+  .note-missing:hover::after { content: attr(data-tip); position: absolute; bottom: 100%; left: 0; background: #222; color: #fff; font-size: 11px; padding: 4px 8px; border-radius: 4px; white-space: nowrap; font-family: Arial, sans-serif; z-index: 10; }
+  
+  /* Documents tabs */
+  .tab-bar { display: flex; gap: 0; border-bottom: 1px solid var(--border); margin-bottom: 1.5rem; }
+  .tab-btn { padding: 9px 18px; font-size: 13px; font-family: Arial, sans-serif; cursor: pointer; border: none; background: none; color: var(--text-2); border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all 0.15s; }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--blue); border-bottom-color: var(--blue); font-weight: 600; }
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+  
+  /* Insurance card */
+  .ins-card { max-width: 400px; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); box-shadow: var(--shadow); }
+  .ins-top { background: #003087; padding: 14px 16px; }
+  .ins-top-logo { font-size: 13px; font-weight: 700; color: #fff; letter-spacing: 0.05em; font-family: Arial, sans-serif; }
+  .ins-top-sub { font-size: 11px; color: rgba(255,255,255,0.7); font-family: Arial, sans-serif; margin-top: 2px; }
+  .ins-body { background: #fff; padding: 14px 16px; }
+  .ins-row { display: flex; justify-content: space-between; align-items: flex-start; padding: 5px 0; border-bottom: 1px solid #f0f0f0; }
+  .ins-row:last-child { border-bottom: none; }
+  .ins-label { font-size: 10px; color: #888; text-transform: uppercase; letter-spacing: 0.08em; font-family: Arial, sans-serif; }
+  .ins-value { font-size: 13px; color: #1a1a1a; font-family: Arial, sans-serif; font-weight: 500; text-align: right; }
+  .ins-bottom { background: #f5f5f5; padding: 8px 16px; font-size: 10px; color: #888; font-family: Arial, sans-serif; }
+  
+  /* Rx */
+  .rx-doc { max-width: 460px; background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; font-size: 13px; }
+  .rx-practice { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+  .rx-practice-sub { font-size: 12px; color: var(--text-2); font-family: Arial, sans-serif; margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border); }
+  .rx-field { display: flex; gap: 8px; margin-bottom: 8px; }
+  .rx-label { font-size: 11px; color: var(--text-3); font-family: Arial, sans-serif; min-width: 90px; padding-top: 2px; }
+  .rx-value { font-size: 13px; color: var(--text); flex: 1; padding-bottom: 2px; border-bottom: 1px solid #ddd; }
+  .rx-highlight { background: var(--red-light); color: var(--red); border-radius: 3px; padding: 1px 4px; font-size: 12px; }
+  .sig-area { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border); display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .sig-line { border-bottom: 1px solid var(--text); padding-bottom: 4px; font-size: 11px; color: var(--text-3); font-family: Arial, sans-serif; }
+  
+  /* Exercise */
+  .exercise-intro { background: var(--blue-light); border: 1px solid rgba(55,138,221,0.2); border-radius: var(--radius); padding: 1rem 1.25rem; margin-bottom: 1.5rem; font-size: 13px; font-family: Arial, sans-serif; color: var(--blue); }
+  .exercise-intro strong { color: var(--blue); font-size: 14px; display: block; margin-bottom: 4px; }
+  
+  .q-block { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem 1.5rem; margin-bottom: 1rem; }
+  .q-num { font-size: 10px; font-family: Arial, sans-serif; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-3); margin-bottom: 6px; }
+  .q-text { font-size: 15px; color: var(--text); margin-bottom: 1rem; line-height: 1.5; }
+  .q-context { font-size: 12px; color: var(--text-2); font-family: Arial, sans-serif; background: var(--bg-2); padding: 8px 10px; border-radius: var(--radius-sm); margin-bottom: 12px; border-left: 3px solid var(--gray-mid); }
+  
+  .check-group { display: flex; flex-direction: column; gap: 8px; }
+  .check-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); cursor: pointer; transition: all 0.15s; font-size: 13px; font-family: Arial, sans-serif; }
+  .check-item:hover { border-color: var(--blue-mid); background: var(--blue-light); }
+  .check-item.selected { border-color: var(--blue-mid); background: var(--blue-light); }
+  .check-item.correct { border-color: var(--green-mid); background: var(--green-light); color: var(--green); }
+  .check-item.incorrect { border-color: var(--red-mid); background: var(--red-light); color: var(--red); }
+  .check-item.missed { border-color: var(--amber-mid); background: var(--amber-light); color: var(--amber); }
+  .check-cb { width: 18px; height: 18px; border: 1.5px solid var(--border-2); border-radius: 4px; flex-shrink: 0; margin-top: 1px; display: flex; align-items: center; justify-content: center; font-size: 11px; }
+  
+  textarea { width: 100%; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; font-size: 13px; color: var(--text); background: var(--bg); resize: vertical; min-height: 90px; font-family: Arial, sans-serif; line-height: 1.6; transition: border 0.15s; }
+  textarea:focus { outline: none; border-color: var(--blue-mid); }
+  textarea.graded-correct { border-color: var(--green-mid); background: var(--green-light); }
+  textarea.graded-wrong { border-color: var(--red-mid); }
+  
+  .feedback-box { display: none; margin-top: 10px; padding: 10px 14px; border-radius: var(--radius-sm); font-size: 13px; font-family: Arial, sans-serif; line-height: 1.6; }
+  .feedback-box.show { display: block; }
+  .feedback-box.correct { background: var(--green-light); color: var(--green); border: 1px solid rgba(99,153,34,0.3); }
+  .feedback-box.partial { background: var(--amber-light); color: var(--amber); border: 1px solid rgba(239,159,39,0.3); }
+  .feedback-box.wrong { background: var(--red-light); color: var(--red); border: 1px solid rgba(226,75,74,0.3); }
+  .feedback-label { font-weight: 700; display: block; margin-bottom: 4px; }
+  
+  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 20px; border-radius: var(--radius-sm); font-size: 13px; font-family: Arial, sans-serif; cursor: pointer; border: 1px solid var(--border-2); background: var(--bg); color: var(--text); transition: all 0.15s; }
+  .btn:hover { background: var(--bg-3); }
+  .btn-primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .btn-primary:hover { background: #0C447C; }
+  .btn-success { background: var(--green); color: #fff; border-color: var(--green); }
+  
+  .submit-row { display: flex; align-items: center; gap: 12px; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+  
+  /* Score */
+  .score-panel { display: none; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; margin-top: 1.5rem; text-align: center; }
+  .score-panel.show { display: block; }
+  .score-big { font-size: 52px; font-weight: 300; color: var(--text); line-height: 1; margin-bottom: 6px; }
+  .score-label { font-size: 13px; color: var(--text-2); font-family: Arial, sans-serif; margin-bottom: 1rem; }
+  .score-breakdown { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 1rem 0; }
+  .score-stat { background: var(--bg-2); border-radius: var(--radius-sm); padding: 10px; }
+  .score-stat-n { font-size: 22px; color: var(--text); }
+  .score-stat-l { font-size: 11px; color: var(--text-3); font-family: Arial, sans-serif; }
+  
+  h2 { font-size: 19px; font-weight: 400; color: var(--text); margin: 1.5rem 0 0.75rem; }
+  h3 { font-size: 15px; font-weight: 600; color: var(--text); font-family: Arial, sans-serif; margin-bottom: 8px; }
+  p { font-size: 14px; color: var(--text-2); line-height: 1.7; margin-bottom: 0.75rem; }
+  
+  .tag { display: inline-block; font-size: 11px; font-family: Arial, sans-serif; padding: 2px 8px; border-radius: 20px; font-weight: 600; }
+  .tag-blue { background: var(--blue-light); color: var(--blue); }
+  .tag-green { background: var(--green-light); color: var(--green); }
+  .tag-red { background: var(--red-light); color: var(--red); }
+  .tag-amber { background: var(--amber-light); color: var(--amber); }
+  
+  @media (max-width: 700px) {
+    .shell { flex-direction: column; }
+    .sidebar { width: 100%; height: auto; position: static; }
+    .main { padding: 1.25rem; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo">OPC Training</div>
+    <div class="sidebar-trainee">Nick Bennett</div>
+    <div class="sidebar-role">CPO &nbsp;|&nbsp; Myrtle Beach</div>
+  </div>
+  
+  <div class="progress-wrap"><div class="progress-fill" id="globalProg" style="width:8%"></div></div>
+  <div class="progress-label" id="globalLabel">Day 1 of 3 &nbsp;&bull;&nbsp; Module 1 of 6</div>
+
+  <div class="sidebar-section">Day 1 — Documentation</div>
+  <div class="nav-item active" onclick="goTo('d1m1')"><div class="nav-icon">1</div>Physician doc review</div>
+  <div class="nav-item" onclick="goTo('d1m2')"><div class="nav-icon">2</div>Addendum writing</div>
+  <div class="nav-item" onclick="goTo('d1m3')"><div class="nav-icon">3</div>Rx requirements</div>
+
+  <div class="day-divider"></div>
+  <div class="sidebar-section">Day 2 — Coding &amp; Fab</div>
+  <div class="nav-item" onclick="goTo('d2m1')"><div class="nav-icon">4</div>L code selection (AK)</div>
+  <div class="nav-item" onclick="goTo('d2m2')"><div class="nav-icon">5</div>C2C fab form</div>
+
+  <div class="day-divider"></div>
+  <div class="sidebar-section">Day 3 — Compliance</div>
+  <div class="nav-item" onclick="goTo('d3m1')"><div class="nav-icon">6</div>Compliance scrub</div>
+</nav>
+
+<!-- MAIN -->
+<main class="main" id="mainContent">
+
+<!-- ═══════════════════════════════ D1M1 ═══════════════════════════════ -->
+<div id="pane-d1m1">
+  <div class="page-badge">Day 1 &nbsp;·&nbsp; Module 1</div>
+  <h1>Physician documentation review</h1>
+  <p class="page-meta">Patient: <strong>Robert Tanner</strong> (AK) &nbsp;|&nbsp; Insurer: <strong>Medicare Part B</strong> &nbsp;|&nbsp; Est. time: <strong>45 min</strong></p>
+
+  <div class="card card-blue">
+    <div class="card-title">Your objective</div>
+    <p style="margin:0;font-size:13px;font-family:Arial,sans-serif;color:var(--blue)">Review Robert Tanner's physician note and supporting documents. Identify what is present, what is missing, and whether an addendum is required before you can proceed with the prosthesis.</p>
+  </div>
+
+  <!-- TABS -->
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="switchTab('chart','d1m1')">Patient chart</button>
+    <button class="tab-btn" onclick="switchTab('insurance','d1m1')">Insurance card</button>
+    <button class="tab-btn" onclick="switchTab('rx','d1m1')">Prescription</button>
+    <button class="tab-btn" onclick="switchTab('physnote','d1m1')">Physician note</button>
+    <button class="tab-btn" onclick="switchTab('exercise','d1m1')">Exercise ✏</button>
+  </div>
+
+  <!-- CHART TAB -->
+  <div id="tab-d1m1-chart" class="tab-pane active">
+    <div class="card">
+      <div class="patient-header">
+        <div class="patient-avatar">RT</div>
+        <div>
+          <div class="patient-name">Robert James Tanner</div>
+          <div class="patient-sub">DOB: 03/14/1957 &nbsp;·&nbsp; Age 67 &nbsp;·&nbsp; Male</div>
+        </div>
+      </div>
+      <div class="field-grid">
+        <div class="field-key">Address</div><div class="field-val">1142 Ocean Pines Dr, Myrtle Beach, SC 29572</div>
+        <div class="field-key">Phone</div><div class="field-val">(843) 555-0194</div>
+        <div class="field-key">Primary insurance</div><div class="field-val">Medicare Part B &nbsp;|&nbsp; ID: 1EG4-TE5-MK72</div>
+        <div class="field-key">Amputation</div><div class="field-val">Right transfemoral — acquired, vascular</div>
+        <div class="field-key">Date of amp.</div><div class="field-val">September 3, 2023</div>
+        <div class="field-key">ICD-10</div><div class="field-val">Z89.611</div>
+        <div class="field-key">Referring MD</div><div class="field-val">Dr. Maria Delgado, MD — Myrtle Beach Vascular Associates</div>
+        <div class="field-key">Living situation</div><div class="field-val">Lives alone, single-story home, 2 steps at entrance</div>
+        <div class="field-key">Occupation</div><div class="field-val">Part-time security guard (seated post, 4 hrs/day)</div>
+        <div class="field-key">Current mobility</div><div class="field-val">Wheelchair dependent since amputation</div>
+      </div>
+    </div>
+    <div class="card card-amber">
+      <div class="card-title">Trainer note</div>
+      <p style="margin:0;font-size:13px;font-family:Arial,sans-serif;">Review the Physician Note and Insurance Card tabs carefully before starting the exercise. There are intentional gaps planted in the physician documentation.</p>
+    </div>
+  </div>
+
+  <!-- INSURANCE TAB -->
+  <div id="tab-d1m1-insurance" class="tab-pane">
+    <h2>Medicare card</h2>
+    <p style="margin-bottom:1rem;font-size:13px;font-family:Arial,sans-serif;">Enter this information when registering Robert in OPIE.</p>
+    <div class="ins-card">
+      <div class="ins-top">
+        <div class="ins-top-logo">MEDICARE</div>
+        <div class="ins-top-sub">Health Insurance</div>
+      </div>
+      <div class="ins-body">
+        <div class="ins-row"><div><div class="ins-label">Name</div><div class="ins-value">TANNER, ROBERT J</div></div></div>
+        <div class="ins-row"><div><div class="ins-label">Medicare Claim Number</div><div class="ins-value">1EG4-TE5-MK72</div></div></div>
+        <div class="ins-row">
+          <div><div class="ins-label">Is entitled to</div><div class="ins-value">HOSPITAL (PART A)</div></div>
+          <div><div class="ins-label">Effective date</div><div class="ins-value">03-01-2022</div></div>
+        </div>
+        <div class="ins-row">
+          <div><div class="ins-label">Is entitled to</div><div class="ins-value">MEDICAL (PART B)</div></div>
+          <div><div class="ins-label">Effective date</div><div class="ins-value">03-01-2022</div></div>
+        </div>
+      </div>
+      <div class="ins-bottom">Sign card — not valid until signed &nbsp;|&nbsp; 1-800-MEDICARE</div>
+    </div>
+    <div class="card card-blue" style="margin-top:1rem;max-width:460px">
+      <div class="card-title">OPIE entry tip</div>
+      <p style="margin:0;font-size:13px;font-family:Arial,sans-serif;color:var(--blue)">Medicare claim number goes in the insurance ID field. Part B is what covers prosthetics — make sure you select Medical (Part B), not Hospital (Part A).</p>
+    </div>
+  </div>
+
+  <!-- RX TAB -->
+  <div id="tab-d1m1-rx" class="tab-pane">
+    <h2>Prescription</h2>
+    <p style="margin-bottom:1rem;font-size:13px;font-family:Arial,sans-serif;">Review this Rx carefully. Some items may be missing or incomplete.</p>
+    <div class="rx-doc">
+      <div class="rx-practice">Myrtle Beach Vascular Associates</div>
+      <div class="rx-practice-sub">1800 Coastal Grand Cir, Myrtle Beach, SC 29577 &nbsp;|&nbsp; (843) 555-0200</div>
+      <div class="rx-field"><div class="rx-label">Patient</div><div class="rx-value">Robert James Tanner</div></div>
+      <div class="rx-field"><div class="rx-label">DOB</div><div class="rx-value">03/14/1957</div></div>
+      <div class="rx-field"><div class="rx-label">Date of order</div><div class="rx-value">02/10/2025</div></div>
+      <div class="rx-field"><div class="rx-label">Order</div><div class="rx-value">Right Transfemoral Prosthesis</div></div>
+      <div class="rx-field"><div class="rx-label">Diagnosis</div><div class="rx-value">Z89.611</div></div>
+      <div class="rx-field"><div class="rx-label">Physician NPI</div><div class="rx-value">1234567890</div></div>
+      <div class="sig-area">
+        <div>
+          <div style="font-size:13px;font-style:italic;margin-bottom:4px">Maria Delgado</div>
+          <div class="sig-line">Physician signature</div>
+        </div>
+        <div>
+          <div style="font-size:13px;margin-bottom:4px">&nbsp;</div>
+          <div class="sig-line">Date signed</div>
+        </div>
+      </div>
+      <div style="margin-top:12px;font-size:12px;font-family:Arial,sans-serif;color:var(--text-2)">
+        <span class="tag tag-red">Issue</span> &nbsp;Physician credentials not printed &nbsp;·&nbsp; <span class="tag tag-red">Issue</span> &nbsp;Date not filled in next to signature
+      </div>
+    </div>
+  </div>
+
+  <!-- PHYSICIAN NOTE TAB -->
+  <div id="tab-d1m1-physnote" class="tab-pane">
+    <h2>Physician office note</h2>
+    <p style="margin-bottom:0.5rem;font-size:13px;font-family:Arial,sans-serif;">Dr. Maria Delgado, MD &nbsp;·&nbsp; Date of service: 02/10/2025</p>
+    <div class="note-block">CHIEF COMPLAINT: Follow-up, right lower extremity amputation, prosthetic evaluation.
+
+HISTORY: Mr. Tanner is a 67 y/o male with a history of Type 2 diabetes mellitus,
+peripheral arterial disease, and hypertension. He underwent right above-knee
+amputation on 09/03/2023 secondary to non-healing diabetic foot ulcer with
+gangrene. He has been wheelchair dependent since amputation.
+
+PHYSICAL EXAMINATION:
+Vitals: BP 138/82, HR 74, Wt 192 lbs, Ht 5'11"
+
+<span class="note-missing" data-tip="No neurological exam documented">Cardiology: Regular rate and rhythm. No murmurs. No JVD.
+Lungs: CTA bilaterally.</span>
+
+Residual limb: Right transfemoral residual limb, well-healed incision,
+conical shape, no open areas, mild edema noted at distal end.
+
+CURRENT ASSISTIVE DEVICE: Wheelchair for all mobility.
+
+CURRENT MEDICATIONS: Metformin, Lisinopril, Atorvastatin, ASA 81mg.
+
+ASSESSMENT:
+1. Acquired absence of right leg, above knee — Z89.611
+2. Type 2 diabetes mellitus — E11.9
+3. Peripheral arterial disease — I73.9
+4. Hypertension — I10
+
+PLAN: Patient is cleared for prosthetic evaluation and fitting. Patient has
+expressed strong desire to return to work and independent ambulation within
+the home. Recommend right transfemoral prosthesis.
+
+<span class="note-missing" data-tip="K level not designated or justified">Goals include household and limited community ambulation.</span>
+
+Signed: _______________________
+<span class="note-missing" data-tip="Credentials must be printed (MD, DO, etc.)">Dr. Maria Delgado</span>
+Date: <span class="note-missing" data-tip="Note must be dated by physician">__________</span></div>
+    <p style="font-size:12px;font-family:Arial,sans-serif;color:var(--text-3)">Hover over highlighted sections to see issues.</p>
+  </div>
+
+  <!-- EXERCISE TAB -->
+  <div id="tab-d1m1-exercise" class="tab-pane">
+    <div class="exercise-intro">
+      <strong>Instructions</strong>
+      You have reviewed Robert Tanner's physician note, Rx, and insurance card. Now work through each question below. Submit when finished to see the answer key and feedback.
+    </div>
+
+    <!-- Q1 -->
+    <div class="q-block" id="q1">
+      <div class="q-num">Question 1 of 7</div>
+      <div class="q-text">Which required elements are present in Dr. Delgado's physician note?</div>
+      <div class="q-context">Select all that apply. Reference the OPC Physician Documentation Requirements checklist.</div>
+      <div class="check-group" id="q1-opts">
+        <label class="check-item" data-val="history"><div class="check-cb" id="cb-q1-history"></div>History (cause, date, side/level of amputation)</label>
+        <label class="check-item" data-val="neuro"><div class="check-cb" id="cb-q1-neuro"></div>Neurological exam</label>
+        <label class="check-item" data-val="msk"><div class="check-cb" id="cb-q1-msk"></div>Musculoskeletal exam</label>
+        <label class="check-item" data-val="cardio"><div class="check-cb" id="cb-q1-cardio"></div>Cardiopulmonary exam</label>
+        <label class="check-item" data-val="dx"><div class="check-cb" id="cb-q1-dx"></div>Symptoms / diagnoses / comorbidities</label>
+        <label class="check-item" data-val="assistive"><div class="check-cb" id="cb-q1-assistive"></div>Assistive device documentation</label>
+        <label class="check-item" data-val="klevel"><div class="check-cb" id="cb-q1-klevel"></div>K level designation and justification</label>
+        <label class="check-item" data-val="activities"><div class="check-cb" id="cb-q1-activities"></div>Patient activities (prior, current, desired)</label>
+      </div>
+    </div>
+
+    <!-- Q2 -->
+    <div class="q-block" id="q2">
+      <div class="q-num">Question 2 of 7</div>
+      <div class="q-text">What K level would you assign Robert Tanner, and why?</div>
+      <div class="q-context">Consider his current mobility status, living situation, occupation, and stated goals. Remember: Medicare does not consider a person who permanently uses an assistive device to be K3.</div>
+      <div class="check-group" id="q2-opts">
+        <label class="check-item" data-val="k1"><div class="check-cb" id="cb-q2-k1"></div>K1 — limited household ambulator</label>
+        <label class="check-item" data-val="k2"><div class="check-cb" id="cb-q2-k2"></div>K2 — limited community ambulator</label>
+        <label class="check-item" data-val="k3"><div class="check-cb" id="cb-q2-k3"></div>K3 — community ambulator, variable cadence</label>
+        <label class="check-item" data-val="k4"><div class="check-cb" id="cb-q2-k4"></div>K4 — exceeds basic ambulation demands</label>
+      </div>
+    </div>
+
+    <!-- Q3 -->
+    <div class="q-block" id="q3">
+      <div class="q-num">Question 3 of 7</div>
+      <div class="q-text">The physician note is missing neurological exam documentation. What is the OPC-approved addendum language you can suggest to Dr. Delgado to address this gap?</div>
+      <textarea id="q3-text" placeholder="Type the addendum language here..."></textarea>
+    </div>
+
+    <!-- Q4 -->
+    <div class="q-block" id="q4">
+      <div class="q-num">Question 4 of 7</div>
+      <div class="q-text">The physician note does not designate or justify a K level. What information should the addendum include to properly address functional capability?</div>
+      <div class="check-group" id="q4-opts">
+        <label class="check-item" data-val="prior"><div class="check-cb" id="cb-q4-prior"></div>Patient's activities prior to amputation</label>
+        <label class="check-item" data-val="current"><div class="check-cb" id="cb-q4-current"></div>Patient's current activities</label>
+        <label class="check-item" data-val="desired"><div class="check-cb" id="cb-q4-desired"></div>Activities patient desires to perform</div></label>
+        <label class="check-item" data-val="klabel"><div class="check-cb" id="cb-q4-klabel"></div>Explicit K level designation with clinical reasoning</label>
+        <label class="check-item" data-val="device"><div class="check-cb" id="cb-q4-device"></div>Whether assistive device use is temporary or permanent</label>
+        <label class="check-item" data-val="prognosis"><div class="check-cb" id="cb-q4-prognosis"></div>Prognosis with the new prosthesis</label>
+      </div>
+    </div>
+
+    <!-- Q5 -->
+    <div class="q-block" id="q5">
+      <div class="q-num">Question 5 of 7</div>
+      <div class="q-text">Review the prescription. Which required Rx elements are missing or incomplete?</div>
+      <div class="check-group" id="q5-opts">
+        <label class="check-item" data-val="name"><div class="check-cb" id="cb-q5-name"></div>Patient's full legal name</label>
+        <label class="check-item" data-val="date"><div class="check-cb" id="cb-q5-date"></div>Date of order</label>
+        <label class="check-item" data-val="desc"><div class="check-cb" id="cb-q5-desc"></div>Description of item ordered</label>
+        <label class="check-item" data-val="sig"><div class="check-cb" id="cb-q5-sig"></div>Physician signature (no stamps)</label>
+        <label class="check-item" data-val="sigdate"><div class="check-cb" id="cb-q5-sigdate"></div>Date signed by physician</label>
+        <label class="check-item" data-val="creds"><div class="check-cb" id="cb-q5-creds"></div>Physician credentials printed (MD, DO, etc.)</label>
+        <label class="check-item" data-val="legible"><div class="check-cb" id="cb-q5-legible"></div>Physician name clearly printed and legible</label>
+      </div>
+    </div>
+
+    <!-- Q6 -->
+    <div class="q-block" id="q6">
+      <div class="q-num">Question 6 of 7</div>
+      <div class="q-text">Robert is currently wheelchair dependent and uses no other assistive device. His physician note says his goal is household and limited community ambulation. Can he be classified as K3? Explain your reasoning.</div>
+      <div class="check-group" id="q6-opts">
+        <label class="check-item" data-val="yes"><div class="check-cb" id="cb-q6-yes"></div>Yes — his stated goals support K3</label>
+        <label class="check-item" data-val="no"><div class="check-cb" id="cb-q6-no"></div>No — current wheelchair dependence disqualifies K3</label>
+        <label class="check-item" data-val="maybe"><div class="check-cb" id="cb-q6-maybe"></div>Potentially yes — if wheelchair use is documented as temporary with a timeline</label>
+      </div>
+    </div>
+
+    <!-- Q7 -->
+    <div class="q-block" id="q7">
+      <div class="q-num">Question 7 of 7</div>
+      <div class="q-text">Who is ultimately responsible for reviewing and approving the physician documentation before the claim is submitted?</div>
+      <div class="check-group" id="q7-opts">
+        <label class="check-item" data-val="billing"><div class="check-cb" id="cb-q7-billing"></div>The billing department</label>
+        <label class="check-item" data-val="cds"><div class="check-cb" id="cb-q7-cds"></div>The Clinical Documentation Specialist (CDS)</label>
+        <label class="check-item" data-val="practitioner"><div class="check-cb" id="cb-q7-practitioner"></div>The treating practitioner</label>
+        <label class="check-item" data-val="shared"><div class="check-cb" id="cb-q7-shared"></div>The CDS creates the documentation, but the treating practitioner reviews, approves and signs</label>
+      </div>
+    </div>
+
+    <div class="submit-row">
+      <button class="btn btn-primary" onclick="submitExercise()">Submit for grading ↗</button>
+      <span id="submit-msg" style="font-size:13px;font-family:Arial,sans-serif;color:var(--text-3)"></span>
+    </div>
+
+    <div class="score-panel" id="scorePanel">
+      <div class="score-big" id="scoreBig">—</div>
+      <div class="score-label" id="scoreLabel">Module 1 score</div>
+      <div class="score-breakdown">
+        <div class="score-stat"><div class="score-stat-n" id="statC">—</div><div class="score-stat-l">Correct</div></div>
+        <div class="score-stat"><div class="score-stat-n" id="statP">—</div><div class="score-stat-l">Partial</div></div>
+        <div class="score-stat"><div class="score-stat-n" id="statW">—</div><div class="score-stat-l">Needs review</div></div>
+      </div>
+      <button class="btn btn-success" onclick="goTo('d1m2')" style="margin-top:0.5rem">Continue to Module 2: Writing the addendum ↗</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ D1M2 PLACEHOLDER ═══════════════════════════════ -->
+<div id="pane-d1m2" style="display:none">
+  <div class="page-badge">Day 1 &nbsp;·&nbsp; Module 2</div>
+  <h1>Writing the addendum</h1>
+  <div class="card card-amber"><div class="card-title">Coming next</div><p style="margin:0;font-size:13px;font-family:Arial,sans-serif;">Complete Module 1 first, then this module unlocks.</p></div>
+</div>
+
+<!-- Other panes follow same pattern -->
+<div id="pane-d1m3" style="display:none"><div class="page-badge">Day 1 &nbsp;·&nbsp; Module 3</div><h1>Rx requirements</h1><div class="card card-amber"><div class="card-title">Coming next</div><p style="margin:0;font-size:13px;font-family:Arial,sans-serif;">Complete prior modules to unlock.</p></div></div>
+<div id="pane-d2m1" style="display:none"><div class="page-badge">Day 2 &nbsp;·&nbsp; Module 4</div><h1>L code selection — AK patient</h1><div class="card card-amber"><div class="card-title">Coming next</div><p style="margin:0;font-size:13px;font-family:Arial,sans-serif;">Complete Day 1 modules to unlock.</p></div></div>
+<div id="pane-d2m2" style="display:none"><div class="page-badge">Day 2 &nbsp;·&nbsp; Module 5</div><h1>C2C fabrication form</h1><div class="card card-amber"><div class="card-title">Coming next</div><p style="margin:0;font-size:13px;font-family:Arial,sans-serif;">Complete Day 2 Module 4 to unlock.</p></div></div>
+<div id="pane-d3m1" style="display:none"><div class="page-badge">Day 3 &nbsp;·&nbsp; Module 6</div><h1>Compliance scrub</h1><div class="card card-amber"><div class="card-title">Coming next</div><p style="margin:0;font-size:13px;font-family:Arial,sans-serif;">Complete Day 2 modules to unlock.</p></div></div>
+
+</main>
+</div>
+
+<script>
+// Tab switching
+function switchTab(name, pane) {
+  document.querySelectorAll('[id^="tab-' + pane + '-"]').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('#pane-' + pane + ' .tab-btn').forEach(el => el.classList.remove('active'));
+  var target = document.getElementById('tab-' + pane + '-' + name);
+  if (target) target.classList.add('active');
+  event.target.classList.add('active');
+}
+
+// Pane navigation
+function goTo(id) {
+  document.querySelectorAll('[id^="pane-"]').forEach(el => el.style.display = 'none');
+  var p = document.getElementById('pane-' + id);
+  if (p) p.style.display = 'block';
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  var navMap = {'d1m1':0,'d1m2':1,'d1m3':2,'d2m1':3,'d2m2':4,'d3m1':5};
+  var items = document.querySelectorAll('.nav-item');
+  if (navMap[id] !== undefined && items[navMap[id]]) items[navMap[id]].classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// Checkbox toggle
+document.querySelectorAll('.check-item').forEach(function(item) {
+  item.addEventListener('click', function() {
+    if (this.classList.contains('correct') || this.classList.contains('incorrect') || this.classList.contains('missed')) return;
+    this.classList.toggle('selected');
+    var cb = this.querySelector('.check-cb');
+    if (this.classList.contains('selected')) { cb.textContent = '✓'; cb.style.background = 'var(--blue-mid)'; cb.style.color = '#fff'; cb.style.borderColor = 'var(--blue-mid)'; }
+    else { cb.textContent = ''; cb.style.background = ''; cb.style.color = ''; cb.style.borderColor = ''; }
+  });
+});
+
+// Answer keys
+var answers = {
+  q1: { correct: ['history','cardio','dx','assistive'], partial: [], explanation: 'Present: History (cause, date, side/level), Cardiopulmonary exam, Diagnoses/comorbidities, Assistive device (wheelchair). MISSING: Neurological exam, Musculoskeletal exam, K level designation, Patient activities.' },
+  q2: { correct: ['k3'], explanation: 'K3 is appropriate. Robert has a sedentary part-time job, lives alone in a home with steps, and has expressed desire to return to work and community ambulation. However — the note must document wheelchair use as TEMPORARY with a timeline for this K3 designation to hold up under scrutiny.' },
+  q3: { keywords: ['no cardiopulmonary','no musculoskeletal','no neurological','deficits','prevent','prosthesis','ambulation'], model: 'Patient presents with no cardiopulmonary, musculoskeletal, or neurological deficits that would prevent him/her from utilizing a prosthesis for ambulation.', explanation: 'This is OPC\'s approved addendum language for missing exam documentation. The exact wording matters for compliance purposes.' },
+  q4: { correct: ['prior','current','desired','klabel','device','prognosis'], explanation: 'All six elements are required for a complete functional capability section. The K level must be explicitly stated with clinical reasoning — not just implied by the plan.' },
+  q5: { correct: ['sigdate','creds'], explanation: 'The date next to the signature line is blank, and physician credentials (MD) are not printed next to the name. Patient name, date of order, item description, and the signature itself are all present and acceptable.' },
+  q6: { correct: ['maybe'], explanation: 'Correct. Medicare does not disqualify a patient from K3 simply because they are currently wheelchair dependent — but the wheelchair use MUST be documented as temporary with a timeline for expected improvement. The physician or an addendum must make this explicit.' },
+  q7: { correct: ['shared'], explanation: 'The CDS creates the initial evaluation documentation in OPIE, but the treating practitioner bears sole responsibility for reviewing, approving, and signing the note. The CDS does not sign. This is non-negotiable.' }
+};
+
+function getSelected(qId) {
+  return Array.from(document.querySelectorAll('#' + qId + '-opts .check-item.selected')).map(el => el.dataset.val);
+}
+
+function gradeMultiSelect(qId, key) {
+  var selected = getSelected(qId);
+  var correct = key.correct;
+  var allCorrect = correct.every(v => selected.includes(v)) && selected.every(v => correct.includes(v));
+  var someCorrect = selected.some(v => correct.includes(v));
+  document.querySelectorAll('#' + qId + '-opts .check-item').forEach(function(item) {
+    item.classList.remove('selected');
+    var val = item.dataset.val;
+    var wasSelected = selected.includes(val);
+    var isCorrect = correct.includes(val);
+    if (wasSelected && isCorrect) { item.classList.add('correct'); item.querySelector('.check-cb').textContent = '✓'; item.querySelector('.check-cb').style.background = 'var(--green-mid)'; item.querySelector('.check-cb').style.color = '#fff'; }
+    else if (wasSelected && !isCorrect) { item.classList.add('incorrect'); item.querySelector('.check-cb').textContent = '✗'; item.querySelector('.check-cb').style.background = 'var(--red-mid)'; item.querySelector('.check-cb').style.color = '#fff'; }
+    else if (!wasSelected && isCorrect) { item.classList.add('missed'); item.querySelector('.check-cb').textContent = '→'; item.querySelector('.check-cb').style.background = 'var(--amber-mid)'; item.querySelector('.check-cb').style.color = '#fff'; }
+  });
+  return allCorrect ? 'correct' : someCorrect ? 'partial' : 'wrong';
+}
+
+function gradeText(qId, key) {
+  var val = document.getElementById(qId + '-text').value.toLowerCase();
+  var hits = key.keywords.filter(k => val.includes(k)).length;
+  var ratio = hits / key.keywords.length;
+  var grade = ratio >= 0.7 ? 'correct' : ratio >= 0.4 ? 'partial' : 'wrong';
+  var ta = document.getElementById(qId + '-text');
+  if (grade === 'correct') ta.classList.add('graded-correct');
+  else if (grade === 'wrong') ta.classList.add('graded-wrong');
+  return grade;
+}
+
+function showFeedback(qId, grade, key) {
+  var existing = document.querySelector('#' + qId + ' .feedback-box');
+  if (existing) existing.remove();
+  var fb = document.createElement('div');
+  fb.className = 'feedback-box show ' + grade;
+  var labels = { correct: '✓ Correct', partial: '◐ Partial credit', wrong: '✗ Needs review' };
+  fb.innerHTML = '<span class="feedback-label">' + labels[grade] + '</span>' + (key.model ? '<strong>Model answer:</strong> ' + key.model + '<br><br>' : '') + key.explanation;
+  document.getElementById(qId).appendChild(fb);
+}
+
+function submitExercise() {
+  var results = {};
+  results.q1 = gradeMultiSelect('q1', answers.q1);
+  results.q2 = gradeMultiSelect('q2', answers.q2);
+  results.q3 = gradeText('q3', answers.q3);
+  results.q4 = gradeMultiSelect('q4', answers.q4);
+  results.q5 = gradeMultiSelect('q5', answers.q5);
+  results.q6 = gradeMultiSelect('q6', answers.q6);
+  results.q7 = gradeMultiSelect('q7', answers.q7);
+
+  ['q1','q2','q3','q4','q5','q6','q7'].forEach(function(q) {
+    showFeedback(q, results[q], answers[q]);
+  });
+
+  var vals = Object.values(results);
+  var correct = vals.filter(v => v === 'correct').length;
+  var partial = vals.filter(v => v === 'partial').length;
+  var wrong = vals.filter(v => v === 'wrong').length;
+  var pct = Math.round(((correct + partial * 0.5) / 7) * 100);
+
+  document.getElementById('scoreBig').textContent = pct + '%';
+  document.getElementById('scoreLabel').textContent = pct >= 80 ? 'Strong performance — ready for Module 2' : pct >= 60 ? 'Good effort — review feedback before continuing' : 'Review the physician documentation materials and try again';
+  document.getElementById('statC').textContent = correct;
+  document.getElementById('statP').textContent = partial;
+  document.getElementById('statW').textContent = wrong;
+  document.getElementById('scorePanel').classList.add('show');
+  document.getElementById('submit-msg').textContent = 'Graded. Review feedback above.';
+
+  // update sidebar
+  document.querySelectorAll('.nav-item')[0].classList.add('done');
+  document.getElementById('globalProg').style.width = '25%';
+  document.getElementById('globalLabel').textContent = 'Day 1 of 3  ·  Module 1 complete';
+
+  document.getElementById('scorePanel').scrollIntoView({ behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
